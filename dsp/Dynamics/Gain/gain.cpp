@@ -1,8 +1,12 @@
 #include "gain.h"
 #include "juce_audio_basics/juce_audio_basics.h"
-#include <memory>
 
+/*
+    Probably one of the easier effects to get done which is why is started with it
+    given a digital signal x[t] gain simply does scalar multipilcation for each sample
+    y[t] = G * x[t]
 
+*/
 Gain::Gain(int GM) : GainMagnitude(GM) {};
 void Gain::addEffect(juce::AudioBuffer<float>& buffer) noexcept {
     int channelCount = buffer.getNumChannels();
