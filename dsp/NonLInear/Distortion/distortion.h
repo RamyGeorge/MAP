@@ -14,11 +14,11 @@
 class Distortion : public AudioEffect
 {
     public:
-    Distortion(int); // the
+    Distortion(float); // the
     void addEffect(juce::AudioBuffer<float>&) override;
-    void setDrive(int) noexcept;
+    void setDrive(float) noexcept;
     
     private:
-    int drive;
+    float drive;
 
 };

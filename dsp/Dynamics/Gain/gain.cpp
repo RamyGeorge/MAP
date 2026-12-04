@@ -10,6 +10,7 @@
 Gain::Gain(int GM) : GainMagnitude(GM) {};
 void Gain::addEffect(juce::AudioBuffer<float>& buffer) noexcept {
     int channelCount = buffer.getNumChannels();
+    
     while (channelCount--) {
         int samplecount = buffer.getNumSamples();
         float * samples = buffer.getWritePointer(channelCount);

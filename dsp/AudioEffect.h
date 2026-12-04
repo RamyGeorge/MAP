@@ -8,8 +8,8 @@
 
 class AudioEffect {
     public :
-
-    virtual void addEffect(juce::AudioBuffer<float>&);
-    ~AudioEffect();
+    AudioEffect() = default;
+    virtual void addEffect(juce::AudioBuffer<float>&) = 0;
+    ~AudioEffect() = default;
     
 };

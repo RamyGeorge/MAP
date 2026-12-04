@@ -1,7 +1,8 @@
 #include "MainComponent.h"
+#include "NonLInear/Distortion/distortion.h"
 #include <iostream>
 
-MainComponent::MainComponent()
+MainComponent::MainComponent() : D(0.5f)
 {
     setSize (1600, 900);
 
@@ -12,7 +13,7 @@ MainComponent::MainComponent()
     ChooseFilebutton.onClick = [this] { openButtonClicked(); };
 
     addAndMakeVisible (Volume);
-    Volume.setRange (0.0, 1.0, 0.01); // Normalized 0.0 to 1.0 gain
+    Volume.setRange (0.0, 20.0, 0.1); // Normalized 0.0 to 1.0 gain
     Volume.setValue (0.5);
     Volume.addListener (this);
 
@@ -33,6 +34,10 @@ void MainComponent::prepareToPlay (int samplesPerBlockExpected, double sampleRat
 
 void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
 {
+
+    std::cout << "Callback running. Samples: "
+              << bufferToFill.numSamples << '\n';
+
     auto numInputChannels = fileBuffer.getNumChannels();
     auto numOutputChannels = bufferToFill.buffer->getNumChannels();
 
@@ -50,6 +55,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     {
         auto bufferSamplesRemaining = fileBuffer.getNumSamples() - position;
         auto samplesThisTime = juce::jmin (outputSamplesRemaining, bufferSamplesRemaining);
+        
 
         for (int channel = 0; channel < numOutputChannels; ++channel)
         {
@@ -61,8 +67,10 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                                            samplesThisTime);
 
             // Apply Volume slider gain
-            bufferToFill.buffer->applyGain (channel, outputSamplesOffset, samplesThisTime, currentGain);
+            
         }
+        
+        D.addEffect(*bufferToFill.buffer);
 
         outputSamplesRemaining -= samplesThisTime;
         outputSamplesOffset += samplesThisTime;
@@ -100,8 +108,11 @@ void MainComponent::loadAudioFile (const juce::File& file)
 
 void MainComponent::sliderValueChanged (juce::Slider* slider)
 {
-    if (slider == &Volume)
+    if (slider == &Volume) {
         currentGain = (float) Volume.getValue();
+        currentDrive = (float) Volume.getValue();
+        D.setDrive(currentDrive);
+    }
 }
 
 void MainComponent::paint (juce::Graphics& g)
