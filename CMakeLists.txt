@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(JUCE)
 add_subdirectory(dsp/Dynamics/Gain)
 add_subdirectory(dsp/NonLInear/Distortion)
+add_subdirectory(dsp/MIsc/tuner)   
 
 add_executable(main 
     src/main.cpp
@@ -19,7 +20,8 @@ add_executable(main
 target_include_directories(main PRIVATE
     src
     dsp
-    dsp/NonLInear/Distortion)
+    dsp/NonLInear/Distortion
+    dsp/MIsc/tuner)
 
 target_link_libraries(main PRIVATE
     curl
@@ -27,8 +29,10 @@ target_link_libraries(main PRIVATE
     juce::juce_audio_basics
     juce::juce_audio_formats
     juce::juce_audio_utils  
+    juce::juce_audio_devices
     gain
-    distortion)
+    distortion
+    tuner)
 
 
 target_compile_definitions(main
